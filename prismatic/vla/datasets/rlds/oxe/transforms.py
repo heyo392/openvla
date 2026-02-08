@@ -841,6 +841,25 @@ def libero_dataset_transform(trajectory: Dict[str, Any]) -> Dict[str, Any]:
     return trajectory
 
 
+def openvla_instructions_dataset_transform(trajectory: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Minimal standardization for the custom `openvla_instructions` dataset.
+
+    The RLDS builder already stores:
+      - trajectory["observation"]["image"] : HxWx3 uint8
+      - trajectory["observation"]["state"] : 1D float32 robot state vector
+      - trajectory["action"]               : 1D float32 action vector (7D, last dim = gripper)
+      - trajectory["language_instruction"] : per-step language instruction (tf.string)
+
+    We keep actions and state as-is and rely on the generic RLDS machinery to:
+      - move `language_instruction` into traj["task"]["language_instruction"],
+      - build `observation.proprio` from `state_obs_keys` defined in `OXE_DATASET_CONFIGS`.
+    """
+    trajectory["action"] = tf.cast(trajectory["action"], tf.float32)
+    trajectory["observation"]["state"] = tf.cast(trajectory["observation"]["state"], tf.float32)
+    return trajectory
+
+
 # === Registry ===
 OXE_STANDARDIZATION_TRANSFORMS = {
     "bridge_oxe": bridge_oxe_dataset_transform,
@@ -919,4 +938,11 @@ OXE_STANDARDIZATION_TRANSFORMS = {
     "libero_object_no_noops": libero_dataset_transform,
     "libero_goal_no_noops": libero_dataset_transform,
     "libero_10_no_noops": libero_dataset_transform,
+    ### Custom dataset built locally for OpenVLA + drawer instructions
+    "openvla_instructions": openvla_instructions_dataset_transform,
+    # TFDS config variant for drawer0-only instructions dataset.
+    "openvla_instructions/drawer0_instructions": openvla_instructions_dataset_transform,
+    "openvla_env_instructions": openvla_instructions_dataset_transform,
+    # TFDS config variant for drawer0-only env instructions dataset.
+    "openvla_env_instructions/drawer0_instructions": openvla_instructions_dataset_transform,
 }

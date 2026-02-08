@@ -198,6 +198,36 @@ class Exp_SigLIP_224px_Droid_Wipe(Exp_SigLIP_224px_Bridge):
     data_mix: str = "droid_wipe"
 
 
+@dataclass
+class Exp_DinoSigLIP_224px_OpenVLAInstructions(Exp_SigLIP_224px_Bridge):
+    """
+    Full fine-tuning config for OpenVLA 7B (prism-dinosiglip backbone) on the locally built
+    `openvla_instructions` RLDS dataset.
+    """
+
+    vla_id: str = "prism-dinosiglip-224px+mx-openvla_instructions"
+    base_vlm: Union[str, Path] = "prism-dinosiglip-224px+7b"
+
+    # Single-dataset mixture registered in `OXE_NAMED_MIXTURES`
+    data_mix: str = "openvla_instructions"
+
+    # Smaller dataset than full OXE mixtures; keep shuffle buffer moderate
+    shuffle_buffer_size: int = 100_000
+
+    # 8-GPU node, similar to Bridge configs
+    expected_world_size: int = 8
+    global_batch_size: int = 256
+    per_device_batch_size: int = 32
+
+    learning_rate: float = 2e-5
+    weight_decay: float = 0.0
+    max_grad_norm: float = 1.0
+    lr_scheduler_type: str = "constant"
+    warmup_ratio: float = 0.0
+
+    train_strategy: str = "fsdp-full-shard"
+
+
 # === Define a VLA Registry Enum for Reference & Validation ===
 @unique
 class VLARegistry(Enum):
@@ -224,6 +254,9 @@ class VLARegistry(Enum):
 
     # === DROID Fine-tuning Configs ===
     SIGLIP_224PX_MX_DROID_WIPE = Exp_SigLIP_224px_Droid_Wipe
+
+    # === Custom OpenVLA Instructions Fine-tuning Config ===
+    DINOSIGLIP_224PX_MX_OPENVLA_INSTRUCTIONS = Exp_DinoSigLIP_224px_OpenVLAInstructions
 
     @property
     def vla_id(self) -> str:

@@ -213,6 +213,42 @@ OXE_DATASET_CONFIGS = {
         "state_encoding": StateEncoding.POS_EULER,
         "action_encoding": ActionEncoding.EEF_POS,
     },
+    "openvla_instructions": {
+        "image_obs_keys": {"primary": "image", "secondary": None, "wrist": None},
+        "depth_obs_keys": {"primary": None, "secondary": None, "wrist": None},
+        # Single flattened robot state vector from RLDS "observation.state"
+        "state_obs_keys": ["state"],
+        # Underlying implementation just concatenates state_obs_keys into "proprio";
+        # we keep the semantically closest encoding (EEF position + quaternion + gripper).
+        "state_encoding": StateEncoding.POS_QUAT,
+        # Actions are already stored as a 7D continuous vector [dx, dy, dz, r1, r2, r3, gripper].
+        "action_encoding": ActionEncoding.EEF_POS,
+    },
+    # TFDS config variant for drawer0-only instructions dataset.
+    # This is an alias for the same observation/action schema as `openvla_instructions`.
+    "openvla_instructions/drawer0_instructions": {
+        "image_obs_keys": {"primary": "image", "secondary": None, "wrist": None},
+        "depth_obs_keys": {"primary": None, "secondary": None, "wrist": None},
+        "state_obs_keys": ["state"],
+        "state_encoding": StateEncoding.POS_QUAT,
+        "action_encoding": ActionEncoding.EEF_POS,
+    },
+    "openvla_env_instructions": {
+        "image_obs_keys": {"primary": "image", "secondary": None, "wrist": None},
+        "depth_obs_keys": {"primary": None, "secondary": None, "wrist": None},
+        "state_obs_keys": ["state"],
+        "state_encoding": StateEncoding.POS_QUAT,
+        "action_encoding": ActionEncoding.EEF_POS,
+    },
+    # TFDS config variant for drawer0-only env instructions dataset.
+    # This is an alias for the same observation/action schema as `openvla_env_instructions`.
+    "openvla_env_instructions/drawer0_instructions": {
+        "image_obs_keys": {"primary": "image", "secondary": None, "wrist": None},
+        "depth_obs_keys": {"primary": None, "secondary": None, "wrist": None},
+        "state_obs_keys": ["state"],
+        "state_encoding": StateEncoding.POS_QUAT,
+        "action_encoding": ActionEncoding.EEF_POS,
+    },
     "austin_buds_dataset_converted_externally_to_rlds": {
         "image_obs_keys": {
             "primary": "image",
